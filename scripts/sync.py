@@ -35,6 +35,9 @@ def main():
         raw = response.read(4194305)
         build = response.headers.get('X-CS2-Build', '')
         manifest = response.headers.get('X-CS2-Manifest', '')
+        build_number = response.headers.get('X-CS2-Build-Number', '')
+        patch_version = response.headers.get('X-CS2-Patch-Version', '')
+        content_manifest = response.headers.get('X-CS2-Content-Manifest', '')
     if len(raw) > 4194304 or not re.fullmatch(r'[0-9]{1,20}', build) or not re.fullmatch(r'[0-9]{1,20}', manifest):
         raise ValueError('Invalid dump size or build identity')
     data = json.loads(raw)
@@ -50,6 +53,10 @@ def main():
                                 'build_id': build, 'manifest': manifest,
                                 'button_count': sum(len(rows) for rows in data.get('buttons', {}).values()),
                                 'interface_count': sum(len(rows) for rows in data.get('interfaces', {}).values())}
+    if build_number or patch_version or content_manifest:
+        if not re.fullmatch(r'[1-9]\.[0-9]{2}\.[0-9]\.[0-9]',patch_version) or build_number!=patch_version.replace('.','') or not re.fullmatch(r'[0-9]{1,20}',content_manifest):
+            raise ValueError('Invalid CS2 game version')
+        exports['metadata.json'].update(build_number=build_number,patch_version=patch_version,content_manifest=content_manifest)
     for name, value in exports.items():
         (ROOT / name).write_text(json.dumps(value, indent=2, sort_keys=True) + '\n', encoding='utf-8')
     for key in MODULES - data.keys():

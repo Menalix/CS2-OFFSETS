@@ -9,12 +9,13 @@ import sync
 
 
 class MirrorTests(unittest.TestCase):
-    def run_mirror(self, data, root):
+    def run_mirror(self, data, root, version=None):
         response = io.BytesIO(json.dumps(data).encode())
         response.headers = Message()
         response.headers['Content-Type'] = 'application/json'
         response.headers['X-CS2-Build'] = '123'
         response.headers['X-CS2-Manifest'] = '456'
+        for key,value in (version or {}).items():response.headers[key]=value
         with patch.object(sync, 'ROOT', root), patch.object(sync, 'urlopen', return_value=response):
             sync.main()
 
@@ -50,6 +51,17 @@ class MirrorTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     self.run_mirror(data, root)
                 self.assertEqual(old.read_text(), 'previous')
+    def test_internal_build_number_is_preserved(self):
+        with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as directory:
+            root=Path(directory)
+            headers={'X-CS2-Build-Number':'14201','X-CS2-Patch-Version':'1.42.0.1','X-CS2-Content-Manifest':'987654'}
+            self.run_mirror(self.fixture(),root,headers)
+            meta=json.loads((root/'metadata.json').read_text())
+            self.assertEqual((meta['build_number'],meta['patch_version'],meta['build_id']),('14201','1.42.0.1','123'))
+            headers['X-CS2-Build-Number']='99999'
+            previous=(root/'metadata.json').read_bytes()
+            with self.assertRaises(ValueError):self.run_mirror(self.fixture(),root,headers)
+            self.assertEqual((root/'metadata.json').read_bytes(),previous)
 
 
 if __name__ == '__main__':

@@ -29,6 +29,7 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -- '*.json'
           if ! git diff --cached --quiet; then
-            git commit -m 'Update public CS2 offsets'
+            build_number=$(python3 -c "import json; d=json.load(open('metadata.json')); print(d.get('build_number') or d['build_id'])")
+            git commit -m "$build_number"
             git push
           fi

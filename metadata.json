@@ -1,10 +1,10 @@
 {
-  "build_id": "27215354",
-  "build_number": "14201",
+  "build_id": "27459479",
+  "build_number": "14202",
   "button_count": 16,
-  "content_manifest": "5999080774450858427",
+  "content_manifest": "2937179926468589707",
   "interface_count": 110,
-  "manifest": "2136505413518053377",
-  "patch_version": "1.42.0.1",
+  "manifest": "8287649012558413801",
+  "patch_version": "1.42.0.2",
   "source": "https://hexui.com/offsets/"
 }
